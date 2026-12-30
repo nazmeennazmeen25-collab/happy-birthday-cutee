@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#4b141f">
-  <title>Happy Birthday, Cutee!</title>
+  <title>Happy Birthday, cutu!</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
@@ -78,8 +78,6 @@
     .big-vinyl::after { content:""; position:absolute; inset:66px; border-radius:50%; background:#d64545; border:3px solid #141414; }
     @keyframes spin { to { transform:rotate(360deg); } }
     .letter-box { padding:26px; max-height:62vh; overflow:auto; min-height:290px; font-family:'VT323',monospace; font-size:28px; line-height:1.32; white-space:pre-wrap; }
-    .bouquet-stage { position:relative; min-height:340px; padding:20px; display:grid; place-items:center; }
-    .bouquet-emblem { width:170px; height:170px; border-radius:50%; background:radial-gradient(circle at 35% 35%,#ffe6ee,#f8c6d8 70%,#e79db8); border:3px solid var(--wine); display:grid; place-items:center; font-size:74px; }
     .phone-card { width:min(370px,92vw); background:#2c2d30; color:#f5f5f7; border-radius:26px; padding:14px; border:3px solid #111; box-shadow:0 18px 40px rgba(0,0,0,.35); }
     .mini-player { background:#3a3b40; border-radius:14px; padding:10px 12px; display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }
     #pk-map { height:min(290px,45vh); border-radius:14px; border:2px solid #555; }
@@ -91,7 +89,7 @@
   <section id="scene-envelope" class="scene active" onclick="startEnvelope()">
     <div id="flower-wall" class="flower-wall"></div>
     <div id="env-box" class="env-box">
-      <div class="env-back"></div><div class="env-card"><div style="font-family:'VT323';font-size:24px">For Cutee 🌸</div><div style="font-size:11px;opacity:.7">Open me</div></div><div class="env-front"></div><div class="env-flap"></div><div class="env-seal"></div>
+      <div class="env-back"></div><div class="env-card"><div style="font-family:'VT323';font-size:24px">For cutu 🌸</div><div style="font-size:11px;opacity:.7">Open me</div></div><div class="env-front"></div><div class="env-flap"></div><div class="env-seal"></div>
     </div>
   </section>
 
@@ -99,7 +97,7 @@
     <div class="win-stack">
       <div class="win95" id="p1">
         <div class="win95-bar"><div class="win95-sq">_</div><div class="win95-sq">□</div><div class="win95-sq">×</div></div>
-        <div class="win95-body"><div class="win95-grid"><div class="cake-pixel"><div class="candle"><div class="flame"></div></div><div class="tier top"></div><div class="tier mid"></div><div class="tier bot"></div></div><div style="font-family:'VT323';font-size:32px">Cutee, will you make a birthday wish?</div></div><div style="display:flex;gap:16px"><button class="btn95" onclick="goPopup(2)">Yes</button><button class="btn95" onclick="goPopup(2)">No</button></div></div>
+        <div class="win95-body"><div class="win95-grid"><div class="cake-pixel"><div class="candle"><div class="flame"></div></div><div class="tier top"></div><div class="tier mid"></div><div class="tier bot"></div></div><div style="font-family:'VT323';font-size:32px">cutu, will you make a birthday wish?</div></div><div style="display:flex;gap:16px"><button class="btn95" onclick="goPopup(2)">Yes</button><button class="btn95" onclick="goPopup(2)">No</button></div></div>
       </div>
       <div class="win95" id="p2" style="display:none;transform:translate(18px,18px)">
         <div class="win95-bar"><div class="win95-sq">_</div><div class="win95-sq">□</div><div class="win95-sq">×</div></div>
@@ -114,12 +112,11 @@
 
   <section id="scene-world" class="scene">
     <div class="clouds"><div class="cloud"></div><div class="cloud"></div><div class="cloud"></div></div>
-    <div class="title-ribbons"><div class="ribbon r1">happy</div><div class="ribbon r2">birthday,</div><div class="ribbon r3">Cutee!</div></div>
+    <div class="title-ribbons"><div class="ribbon r1">happy</div><div class="ribbon r2">birthday,</div><div class="ribbon r3">cutu!</div></div>
     <div class="trees"><div class="pine"></div><div class="pine pink"></div><div class="pine"></div><div class="pine pink"></div><div class="pine"></div></div>
     <div class="icon-row">
       <button class="pixel-icon" title="Music" onclick="openWindow('music')"><div class="vinyl-ico"></div></button>
       <button class="pixel-icon" title="Letter" onclick="openWindow('letter')"><div class="mail-ico"></div></button>
-      <button class="pixel-icon" title="Bouquet" onclick="openWindow('bouquet')" style="font-size:58px">💐</button>
       <button class="pixel-icon" title="Memory Map" onclick="openWindow('map')"><div class="qblock-ico">?</div></button>
     </div>
   </section>
@@ -166,17 +163,14 @@
         title.textContent='Songs';
         body.innerHTML=`<div class="music-grid"><div class="playlist-card"><div style="font-weight:700;margin-bottom:8px">A little playlist</div><div class="track active" onclick="selectTrack(this)">Perfect — Ed Sheeran</div><div class="track" onclick="selectTrack(this)">I Love You — Billie Eilish</div><div class="track" onclick="selectTrack(this)">Sunflower — Post Malone</div></div><div class="vinyl-stage"><div class="big-vinyl"></div></div></div>`;
       } else if(name==='letter'){
-        title.textContent='For Cutee';
-        body.innerHTML=`<div class="letter-box">Happy Birthday, Cutee! 🌸
+        title.textContent='For cutu';
+        body.innerHTML=`<div class="letter-box">Happy Birthday, cutu! 🌸
 
 Today is for celebrating the amazing person you are. I hope this year brings you happiness, peace, big dreams, and every reason to smile.
 
 You deserve all the love and warmth in the world.
 
 With lots of love 💗</div>`;
-      } else {
-        title.textContent='A bouquet for you';
-        body.innerHTML=`<div class="bouquet-stage"><div class="bouquet-emblem">💐</div></div>`;
       }
       document.getElementById('overlay-cream').classList.add('open');
     }
