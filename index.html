@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#4b141f">
+  <title>Happy Birthday, Cutee!</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <style>
+    :root { --cream:#f4ece1; --paper:#faf4ea; --ink:#2a1719; --wine:#4b141f; --rose:#f28da8; --gold:#f5d37a; --mint:#b8ebd0; }
+    * { box-sizing:border-box; image-rendering:pixelated; }
+    html,body { margin:0; width:100%; height:100%; overflow:hidden; background:var(--cream); color:var(--ink); font-family:'Plus Jakarta Sans',system-ui,sans-serif; }
+    .scene { position:fixed; inset:0; display:none; align-items:center; justify-content:center; }
+    .scene.active { display:flex; }
+
+    #scene-envelope { background:var(--cream); flex-direction:column; cursor:pointer; }
+    .flower-wall { position:fixed; inset:-10%; z-index:2; pointer-events:none; opacity:0; transform:scale(.75); transition:.65s opacity,1.2s transform cubic-bezier(.16,1,.3,1); background:
+      radial-gradient(circle at 12% 18%,#f395a8 0 13%,transparent 14%),radial-gradient(circle at 28% 12%,#f7c59f 0 12%,transparent 13%),radial-gradient(circle at 46% 20%,#9ab4dc 0 14%,transparent 15%),radial-gradient(circle at 66% 14%,#f4a261 0 11%,transparent 12%),radial-gradient(circle at 84% 22%,#e57a95 0 15%,transparent 16%),radial-gradient(circle at 92% 48%,#f7d694 0 14%,transparent 15%),radial-gradient(circle at 78% 72%,#e88fa7 0 16%,transparent 17%),radial-gradient(circle at 58% 84%,#b5c7e3 0 15%,transparent 16%),radial-gradient(circle at 36% 78%,#f29d8b 0 15%,transparent 16%),radial-gradient(circle at 16% 64%,#f8d28d 0 14%,transparent 15%),radial-gradient(circle at 50% 48%,#f5a9b8 0 22%,transparent 23%),var(--cream); }
+    .flower-wall.bloom { opacity:1; transform:scale(1.22); }
+    .env-box { position:relative; width:min(250px,70vw); height:162px; z-index:5; filter:drop-shadow(0 10px 20px rgba(75,20,31,.18)); }
+    .env-back { position:absolute; inset:0; background:#e3d3b6; border:3px solid var(--wine); }
+    .env-card { position:absolute; left:16px; right:16px; bottom:10px; height:112px; background:#fffaf2; border:2px solid var(--wine); display:grid; place-items:center; text-align:center; transition:.6s transform; z-index:1; }
+    .env-box.open .env-card { transform:translateY(-64px); }
+    .env-front { position:absolute; inset:0; z-index:2; background:#d8c29e; clip-path:polygon(0 45%,50% 78%,100% 45%,100% 100%,0 100%); }
+    .env-flap { position:absolute; top:0; left:0; right:0; height:96px; z-index:3; background:#e1cca9; border:3px solid var(--wine); clip-path:polygon(0 0,100% 0,50% 100%); transform-origin:top center; transition:.5s transform; }
+    .env-box.open .env-flap { transform:rotateX(175deg); z-index:0; }
+    .env-seal { position:absolute; left:50%; top:56%; transform:translate(-50%,-50%); width:26px; height:26px; border-radius:50%; background:#9c6b98; border:2px solid var(--wine); z-index:4; }
+
+    #scene-popups { background:#f2e8dc; }
+    .win-stack { position:relative; width:min(560px,92vw); height:min(340px,60vh); }
+    .win95 { position:absolute; inset:0; background:var(--paper); border:3px solid var(--wine); box-shadow:7px 7px 0 rgba(75,20,31,.22); display:flex; flex-direction:column; }
+    .win95-bar { height:34px; background:var(--wine); color:#fff7f2; display:flex; align-items:center; justify-content:flex-end; gap:6px; padding:0 8px; }
+    .win95-sq { width:18px; height:18px; border:2px solid #fff7f2; display:grid; place-items:center; font-size:10px; }
+    .win95-body { flex:1; padding:20px; display:flex; flex-direction:column; align-items:center; justify-content:space-between; text-align:center; }
+    .win95-grid { width:100%; display:grid; grid-template-columns:160px 1fr; gap:16px; align-items:center; }
+    .cake-pixel { width:120px; height:126px; margin:0 auto; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; }
+    .candle { width:10px; height:24px; background:#fff3c4; border:2px solid var(--wine); position:relative; }
+    .flame { width:10px; height:14px; background:#ff6b6b; border-radius:50% 50% 20% 20%; position:absolute; top:-15px; left:-2px; animation:flicker .45s infinite alternate; }
+    @keyframes flicker { to { transform:scale(.75) translateY(-2px); } }
+    .tier { border:3px solid var(--wine); background:#fff7eb; }
+    .tier.top { width:72px; height:28px; }.tier.mid { width:96px; height:32px; background:#ffe4ec; }.tier.bot { width:118px; height:36px; }
+    .btn95 { font-family:'Press Start 2P',monospace; font-size:11px; padding:12px 24px; border:2.5px solid var(--wine); background:#f5ece1; color:var(--wine); cursor:pointer; box-shadow:3px 3px 0 var(--wine); }
+    .loader-bar { width:100%; height:36px; border:3px solid var(--wine); display:grid; grid-template-columns:repeat(14,1fr); gap:3px; padding:3px; background:#fff; }
+    .loader-seg.on { background:var(--wine); }
+
+    #scene-world { background:linear-gradient(180deg,#a9dcf6 0%,#d8f2fc 62%,#6ec27a 62%,#4ea061 100%); flex-direction:column; }
+    .clouds { position:fixed; top:8%; left:0; right:0; display:flex; justify-content:space-around; pointer-events:none; }
+    .cloud { width:110px; height:34px; background:#fff; border-radius:20px; box-shadow:24px -10px 0 #fff,-22px 6px 0 #fff; }
+    .trees { position:fixed; bottom:29%; left:0; right:0; display:flex; justify-content:space-around; align-items:flex-end; pointer-events:none; }
+    .pine { width:0; height:0; border-left:44px solid transparent; border-right:44px solid transparent; border-bottom:165px solid #2b6a5c; }
+    .pine.pink { border-bottom-color:#ce8ab5; transform:scale(1.22); }
+    .title-ribbons { position:relative; z-index:4; margin-top:-60px; display:flex; flex-direction:column; align-items:center; gap:10px; }
+    .ribbon { font-family:'Press Start 2P',monospace; font-size:clamp(20px,4vw,40px); padding:12px 24px; border:3px solid var(--wine); box-shadow:6px 6px 0 var(--wine); }
+    .r1 { background:#f8e48c; color:#e86f99; transform:rotate(-2deg); }.r2 { background:#c58fe6; color:#f9e697; transform:rotate(2deg); }.r3 { background:#f6b8cc; color:#4b141f; transform:rotate(-1.5deg); }
+    .icon-row { position:fixed; bottom:12%; left:50%; transform:translateX(-50%); z-index:6; display:flex; gap:clamp(10px,3vw,28px); align-items:center; }
+    .pixel-icon { width:84px; height:84px; border:none; background:transparent; cursor:pointer; display:grid; place-items:center; transition:.15s transform; }
+    .pixel-icon:hover { transform:translateY(-8px) scale(1.06); }
+    .vinyl-ico { width:72px; height:72px; border-radius:50%; background:#262626; border:4px solid #141414; position:relative; }
+    .vinyl-ico::after { content:""; position:absolute; inset:24px; border-radius:50%; background:#d64545; }
+    .mail-ico { width:74px; height:52px; background:#f8c6d8; border:4px solid var(--wine); position:relative; }
+    .mail-ico::before { content:""; position:absolute; inset:0; background:#fff0f5; clip-path:polygon(0 0,100% 0,50% 60%); }
+    .qblock-ico { width:68px; height:68px; background:#f2c249; border:4px solid var(--wine); box-shadow:inset -6px -6px 0 #c99422,4px 4px 0 var(--wine); font-family:'Press Start 2P'; font-size:30px; color:var(--wine); display:grid; place-items:center; }
+
+    .overlay { position:fixed; inset:0; background:rgba(42,23,25,.28); display:none; align-items:center; justify-content:center; z-index:25; padding:14px; }
+    .overlay.open { display:flex; }
+    .cream-frame { width:min(780px,95vw); max-height:88vh; background:#f6efe4; border:3px solid var(--wine); border-radius:14px; box-shadow:10px 10px 0 rgba(75,20,31,.25); overflow:hidden; }
+    .frame-top { height:36px; background:#ede2d2; border-bottom:2px solid var(--wine); display:flex; align-items:center; justify-content:space-between; padding:0 12px; }
+    .frame-close { border:2px solid var(--wine); background:#f8c6d8; color:var(--wine); font-weight:700; cursor:pointer; padding:1px 8px; }
+    .music-grid { display:grid; grid-template-columns:1.15fr 1fr; gap:16px; padding:18px; }
+    .playlist-card { background:#fbf7f0; border:2px solid var(--wine); border-radius:12px; padding:14px; }
+    .track { padding:10px; border-radius:8px; cursor:pointer; font-size:14px; }
+    .track.active { background:#ffe0ea; font-weight:700; }
+    .vinyl-stage { background:#e9decb; border:2px solid var(--wine); border-radius:12px; display:grid; place-items:center; min-height:250px; }
+    .big-vinyl { width:196px; height:196px; border-radius:50%; background:repeating-radial-gradient(#1f1f1f 0 4px,#323232 5px 8px); border:5px solid #141414; position:relative; animation:spin 5s linear infinite; }
+    .big-vinyl::after { content:""; position:absolute; inset:66px; border-radius:50%; background:#d64545; border:3px solid #141414; }
+    @keyframes spin { to { transform:rotate(360deg); } }
+    .letter-box { padding:26px; max-height:62vh; overflow:auto; min-height:290px; font-family:'VT323',monospace; font-size:28px; line-height:1.32; white-space:pre-wrap; }
+    .bouquet-stage { position:relative; min-height:340px; padding:20px; display:grid; place-items:center; }
+    .bouquet-emblem { width:170px; height:170px; border-radius:50%; background:radial-gradient(circle at 35% 35%,#ffe6ee,#f8c6d8 70%,#e79db8); border:3px solid var(--wine); display:grid; place-items:center; font-size:74px; }
+    .phone-card { width:min(370px,92vw); background:#2c2d30; color:#f5f5f7; border-radius:26px; padding:14px; border:3px solid #111; box-shadow:0 18px 40px rgba(0,0,0,.35); }
+    .mini-player { background:#3a3b40; border-radius:14px; padding:10px 12px; display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }
+    #pk-map { height:min(290px,45vh); border-radius:14px; border:2px solid #555; }
+    .map-actions { display:flex; gap:8px; margin-top:10px; }.map-btn { flex:1; padding:8px; border-radius:10px; border:none; background:#f28da8; color:#2a1719; font-weight:700; cursor:pointer; }
+    @media(max-width:700px){ .win95-grid{grid-template-columns:120px 1fr}.pine{border-left-width:28px;border-right-width:28px;border-bottom-width:110px}.icon-row{bottom:8%;}.pixel-icon{width:68px;height:68px}.mail-ico{transform:scale(.85)}.music-grid{grid-template-columns:1fr}.vinyl-stage{min-height:180px}.big-vinyl{width:150px;height:150px}.big-vinyl::after{inset:48px}.title-ribbons{margin-top:-20px}.ribbon{font-size:18px}.letter-box{font-size:24px}.cloud:nth-child(2){display:none} }
+  </style>
+</head>
+<body>
+  <section id="scene-envelope" class="scene active" onclick="startEnvelope()">
+    <div id="flower-wall" class="flower-wall"></div>
+    <div id="env-box" class="env-box">
+      <div class="env-back"></div><div class="env-card"><div style="font-family:'VT323';font-size:24px">For Cutee 🌸</div><div style="font-size:11px;opacity:.7">Open me</div></div><div class="env-front"></div><div class="env-flap"></div><div class="env-seal"></div>
+    </div>
+  </section>
+
+  <section id="scene-popups" class="scene">
+    <div class="win-stack">
+      <div class="win95" id="p1">
+        <div class="win95-bar"><div class="win95-sq">_</div><div class="win95-sq">□</div><div class="win95-sq">×</div></div>
+        <div class="win95-body"><div class="win95-grid"><div class="cake-pixel"><div class="candle"><div class="flame"></div></div><div class="tier top"></div><div class="tier mid"></div><div class="tier bot"></div></div><div style="font-family:'VT323';font-size:32px">Cutee, will you make a birthday wish?</div></div><div style="display:flex;gap:16px"><button class="btn95" onclick="goPopup(2)">Yes</button><button class="btn95" onclick="goPopup(2)">No</button></div></div>
+      </div>
+      <div class="win95" id="p2" style="display:none;transform:translate(18px,18px)">
+        <div class="win95-bar"><div class="win95-sq">_</div><div class="win95-sq">□</div><div class="win95-sq">×</div></div>
+        <div class="win95-body"><div class="cake-pixel"><div class="candle"><div class="flame"></div></div><div class="tier top"></div><div class="tier mid"></div><div class="tier bot"></div></div><div style="font-family:'VT323';font-size:32px">Are you really sure?<br>Just one tiny wish.</div><button class="btn95" onclick="goPopup(3)">Ok</button></div>
+      </div>
+      <div class="win95" id="p3" style="display:none">
+        <div class="win95-bar"><div class="win95-sq">_</div><div class="win95-sq">□</div><div class="win95-sq">×</div></div>
+        <div class="win95-body" style="justify-content:center;gap:22px"><div id="loader-bar" class="loader-bar"></div><button class="btn95" onclick="openWorld()">TAP TO LOAD</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="scene-world" class="scene">
+    <div class="clouds"><div class="cloud"></div><div class="cloud"></div><div class="cloud"></div></div>
+    <div class="title-ribbons"><div class="ribbon r1">happy</div><div class="ribbon r2">birthday,</div><div class="ribbon r3">Cutee!</div></div>
+    <div class="trees"><div class="pine"></div><div class="pine pink"></div><div class="pine"></div><div class="pine pink"></div><div class="pine"></div></div>
+    <div class="icon-row">
+      <button class="pixel-icon" title="Music" onclick="openWindow('music')"><div class="vinyl-ico"></div></button>
+      <button class="pixel-icon" title="Letter" onclick="openWindow('letter')"><div class="mail-ico"></div></button>
+      <button class="pixel-icon" title="Bouquet" onclick="openWindow('bouquet')" style="font-size:58px">💐</button>
+      <button class="pixel-icon" title="Memory Map" onclick="openWindow('map')"><div class="qblock-ico">?</div></button>
+    </div>
+  </section>
+
+  <div id="overlay-cream" class="overlay" onclick="if(event.target===this)closeAll()">
+    <div class="cream-frame"><div class="frame-top"><span id="cream-title" style="font-family:'VT323';font-size:22px">window</span><button class="frame-close" onclick="closeAll()">✕</button></div><div id="cream-body"></div></div>
+  </div>
+  <div id="overlay-map" class="overlay" onclick="if(event.target===this)closeAll()">
+    <div class="phone-card"><div class="mini-player"><div><div style="font-size:13px;font-weight:700">Perfect</div><div style="font-size:11px;opacity:.75">Ed Sheeran</div></div><button class="frame-close" onclick="closeAll()">✕</button></div><div style="font-weight:700;margin-bottom:8px">Memory map — Pakistan &amp; Islamabad</div><div id="pk-map"></div><div class="map-actions"><button class="map-btn" onclick="mapLocation()">Our location</button></div></div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    function show(id){ document.querySelectorAll('.scene').forEach(s=>s.classList.remove('active')); document.getElementById(id).classList.add('active'); }
+    function startEnvelope(){
+      if(document.getElementById('env-box').classList.contains('open')) return;
+      document.getElementById('env-box').classList.add('open');
+      document.getElementById('flower-wall').classList.add('bloom');
+      setTimeout(()=>show('scene-popups'),1600);
+    }
+    function goPopup(n){
+      document.querySelectorAll('.win95').forEach(p=>p.style.display='none');
+      document.getElementById('p'+n).style.display='flex';
+      if(n===3){ const bar=document.getElementById('loader-bar'); bar.innerHTML=''; for(let i=0;i<14;i++) bar.insertAdjacentHTML('beforeend','<div class="loader-seg"></div>'); let i=0; const timer=setInterval(()=>{ if(i>=14){clearInterval(timer);return} bar.children[i].classList.add('on'); i++; },120); }
+    }
+    function openWorld(){ show('scene-world'); }
+    function closeAll(){ document.querySelectorAll('.overlay').forEach(o=>o.classList.remove('open')); }
+    let mapInstance=null;
+    function openWindow(name){
+      closeAll();
+      if(name==='map'){
+        document.getElementById('overlay-map').classList.add('open');
+        setTimeout(()=>{
+          if(mapInstance){mapInstance.remove();mapInstance=null}
+          mapInstance=L.map('pk-map').setView([33.6844,73.0479],5);
+          L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'&copy; OpenStreetMap'}).addTo(mapInstance);
+          L.marker([33.6844,73.0479]).addTo(mapInstance).bindPopup('Islamabad').openPopup();
+          L.polygon([[24.5,66],[35.9,66],[35.9,76],[24.5,76]],{color:'#f28da8',fillColor:'#f28da8',fillOpacity:.18}).addTo(mapInstance);
+        },50);
+        return;
+      }
+      const body=document.getElementById('cream-body'), title=document.getElementById('cream-title');
+      if(name==='music'){
+        title.textContent='Songs';
+        body.innerHTML=`<div class="music-grid"><div class="playlist-card"><div style="font-weight:700;margin-bottom:8px">A little playlist</div><div class="track active" onclick="selectTrack(this)">Perfect — Ed Sheeran</div><div class="track" onclick="selectTrack(this)">I Love You — Billie Eilish</div><div class="track" onclick="selectTrack(this)">Sunflower — Post Malone</div></div><div class="vinyl-stage"><div class="big-vinyl"></div></div></div>`;
+      } else if(name==='letter'){
+        title.textContent='For Cutee';
+        body.innerHTML=`<div class="letter-box">Happy Birthday, Cutee! 🌸
+
+Today is for celebrating the amazing person you are. I hope this year brings you happiness, peace, big dreams, and every reason to smile.
+
+You deserve all the love and warmth in the world.
+
+With lots of love 💗</div>`;
+      } else {
+        title.textContent='A bouquet for you';
+        body.innerHTML=`<div class="bouquet-stage"><div class="bouquet-emblem">💐</div></div>`;
+      }
+      document.getElementById('overlay-cream').classList.add('open');
+    }
+    function selectTrack(el){ document.querySelectorAll('.track').forEach(t=>t.classList.remove('active')); el.classList.add('active'); }
+    function mapLocation(){ if(mapInstance) mapInstance.setView([33.6844,73.0479],11); }
+  </script>
+</body>
+</html>
